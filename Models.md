@@ -1,5 +1,7 @@
 ## DynamoDB table setup
 
+The table name is read from the environment variable `DB_TABLE_NAME`. If you need another way of setting the table name (e.g. dynamically), either set the variable in code, or directly adapt the connection manager variable `table`.
+
 Only one setup of table is supported, accessible through the `table_config`:
 - The primary key is called `PK`
 - The sort key is called `SK`
@@ -41,3 +43,20 @@ class Fruit:
 ```
 
 Sort Keys work in a similar fashion, except that there is no suffix.
+
+## Temporarily using a different table
+
+There are some use-cases for using a different table (e.g. a mock table in tests for example, which I do in this repository),
+you can use the context manager to do so:
+
+```python
+def ...():
+  ...
+  TABLE_NAME = "another table"
+  dynamodb = boto3.client("dynamodb", region_name="us-east-1")
+  dynamodb.create_table(**TABLE_DEFINITION)
+  waiter = dynamodb.get_waiter("table_exists")
+  waiter.wait(TableName=TABLE_NAME)
+  with connection.table.table_context(TABLE_NAME, client=dynamodb):
+    yield dynamodb
+  ...
