@@ -60,3 +60,4 @@ def ...():
   with connection.table.table_context(TABLE_NAME, client=dynamodb):
     yield dynamodb
   ...
+```
